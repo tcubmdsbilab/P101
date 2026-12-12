@@ -78,11 +78,13 @@ function renderProjects(projects) {
  }
  if(!projects.length)list.textContent="目前尚無作品 / No works / 作品なし";
 }
+let studentRequest=0;
 async function loadStudentWorks(){
+ const request=++studentRequest;
  const endpoint=config.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/P101_ListStudentWorksLocalized";
  const r=await fetch(endpoint,{method:"POST",headers:{apikey:config.SUPABASE_ANON_KEY,Authorization:"Bearer "+config.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_language:galleryLanguage})});
  if(!r.ok)throw Error("Student gallery unavailable");
- const works=await r.json(), independent=document.getElementById("independentWorks");
+ const works=await r.json();if(request!==studentRequest)return;const independent=document.getElementById("independentWorks");
  const strips=new Map([...document.querySelectorAll(".gallery-row")].map(row=>[row.dataset.project,row.querySelector(".student-strip")]));
  independent.replaceChildren();for(const strip of strips.values())strip.replaceChildren();
  for(const w of works){
@@ -94,7 +96,7 @@ async function loadStudentWorks(){
  try{const u=new URL(w.target_url);if(u.protocol==="https:"){link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";}}catch{}
  const author=document.createElement("p");author.textContent=w.author_name;card.append(cover,link,author);if(link.lang!==galleryLanguage){const note=document.createElement("small");note.textContent=({"zh-Hant":"原文：","en":"Original: ","ja":"原文："}[galleryLanguage])+link.lang;card.append(note);}parent.append(card);
  }
- document.getElementById("independentSection").hidden=!independent.children.length;
+ document.getElementById("independentSection").hidden=!independent.children.length;document.getElementById("studentStatus").textContent="";
 }
 async function loadProjects() {
   const list = document.getElementById("projectList");
@@ -146,7 +148,8 @@ const ui={
 "zh-Hant":["搜尋作品","P 編號或作品名稱","S 系列獨立學生作品","學生作品暫未提供"],
 en:["Search works","P code or work title","Independent student works (S series)","Student works unavailable"],
 ja:["作品検索","P番号または作品名","独立学生作品（Sシリーズ）","学生作品を取得できません"]};
-function applyLanguage(){document.documentElement.lang=galleryLanguage;const t=ui[galleryLanguage];document.querySelector('label[for="gallerySearch"]').textContent=t[0];document.getElementById("gallerySearch").placeholder=t[1];document.querySelector("#independentSection h2").textContent=t[2];}
-languageSelect.addEventListener("change",()=>{galleryLanguage=languageSelect.value;try{localStorage.setItem("P101_language",galleryLanguage);}catch{}location.reload();});
+const fixedTranslations=[[".nav-links a[href='#projects']","學生作品","Works","作品"],[".nav-links a[href='#goals']","研究室目標","Mission","研究室の目標"],[".hero h1","好玩實驗室","SBI Lab","SBIラボ"],[".vision","來打造一個可參訪的好玩實驗室吧","Explore our open laboratory","見学できる楽しい研究室へ"],[".primary-btn","瀏覽學生作品","Browse works","作品を見る"],["#projects h2","學生作品","Works","作品"],["#projects .section-note","探索實驗室的數位作品與歷史版本。","Explore digital works and their version history.","デジタル作品と更新履歴を見る。"],["#goals h2","智慧商情研究室目標","SBI Lab mission","SBIラボの目標"],["a[href='admin.html']","管理登入","Admin login","管理者ログイン"]];
+function applyLanguage(){for(const [selector,...labels] of fixedTranslations){const node=document.querySelector(selector);if(node)node.textContent=labels[languages.indexOf(galleryLanguage)];}document.documentElement.lang=galleryLanguage;const t=ui[galleryLanguage];document.querySelector('label[for="gallerySearch"]').textContent=t[0];document.getElementById("gallerySearch").placeholder=t[1];document.querySelector("#independentSection h2").textContent=t[2];}
+languageSelect.addEventListener("change",()=>{galleryLanguage=languageSelect.value;try{localStorage.setItem("P101_language",galleryLanguage);}catch{}applyLanguage();loadStudentWorks().catch(()=>{document.getElementById("studentStatus").textContent=ui[galleryLanguage][3];});});
 applyLanguage();
 init();
