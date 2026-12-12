@@ -12,3 +12,12 @@ editor.onsubmit=async e=>{e.preventDefault();const f=editor.elements;try{if(f.ki
 
 const registration=$("registration");
 registration.onsubmit=async e=>{e.preventDefault();if(!token)return;const button=registration.querySelector("button");if(button.disabled)return;button.disabled=true;try{const payload=buildProjectRegistration(Object.fromEntries(new FormData(registration)));const result=await call("/functions/v1/P101-project-admin",payload);if(result?.version_key!==payload.version_key)throw Error("未確認登錄結果，請先查核資料");registration.reset();status.textContent="已登錄 "+result.version_key+"；中央統計仍須另行登錄。";}catch(e){report(e);}finally{button.disabled=false;}};
+
+const edit=$("projectEdit"), versionForm=$("versionAdd");let projects=[];
+const gateway=body=>call("/functions/v1/P101-project-admin",body);
+function selectProject(){const p=projects.find(x=>x.project_code===edit.elements.code.value);edit.elements.name.value=p?.project_name||"";edit.elements.description.value=p?.short_description||"";edit.elements.active.checked=!!p?.is_active;}
+$("loadProjects").onclick=async()=>{try{const r=await gateway({action:"list"});projects=r.projects;edit.elements.code.replaceChildren(...projects.map(p=>new Option(p.project_code+" "+p.project_name,p.project_code)));selectProject();}catch(e){report(e);}};
+edit.elements.code.onchange=selectProject;
+edit.onsubmit=async e=>{e.preventDefault();const f=edit.elements,b=edit.querySelector("button");if(!token||!f.code.value||b.disabled)return;b.disabled=true;try{await gateway({action:"edit",project_code:f.code.value,project_name:f.name.value,short_description:f.description.value,is_active:f.active.checked});status.textContent="專案已儲存";await $("loadProjects").onclick();}catch(e){report(e);}finally{b.disabled=false;}};
+versionForm.onsubmit=async e=>{e.preventDefault();const f=versionForm.elements,b=versionForm.querySelector("button"),code=edit.elements.code.value;if(!token||!code||b.disabled)return;b.disabled=true;try{const p=buildProjectRegistration({code,name:edit.elements.name.value,version:f.version.value,label:f.label.value,note:f.note.value,url:f.url.value});const r=await gateway({...p,action:"version"});if(r.version_key!==p.version_key)throw Error("未確認版本登錄");versionForm.reset();status.textContent="已新增 "+r.version_key;}catch(e){report(e);}finally{b.disabled=false;}};
+$("logout").addEventListener("click",()=>{projects=[];edit.reset();edit.elements.code.replaceChildren();versionForm.reset();});
