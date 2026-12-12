@@ -55,13 +55,13 @@ function getLatestVersion(project) {
 
 function counterValue(counterKey) {
   const value = loadedCounters.get(counterKey);
-  return Number(value || 0).toLocaleString("zh-Hant-TW");
+  return Number(value || 0).toLocaleString(galleryLanguage);
 }
 
 function updateCounterDisplay(counterKeyValue, value) {
   loadedCounters.set(counterKeyValue, value);
   document.querySelectorAll("[data-counter]").forEach(el => { if(el.dataset.counter!==counterKeyValue)return;
-    el.textContent = Number(value || 0).toLocaleString("zh-Hant-TW");
+    el.textContent = Number(value || 0).toLocaleString(galleryLanguage);
   });
 }
 
@@ -76,7 +76,7 @@ function renderProjects(projects) {
  for(const v of p.versions){const r=el("div","version-row");r.append(link(v,v.version_label||v.version_code),el("span","",v.version_note));const c=el("strong","",counterValue(v.counter_key));c.dataset.counter=v.counter_key;r.append(c);d.append(r);}
  if(latest){const c=el("strong","",counterValue(latest.counter_key));c.dataset.counter=latest.counter_key;card.append(el("span","counter-label",ui[galleryLanguage][5]),c);} card.append(d);if(p.display_language){card.lang=p.display_language;if(p.display_language!==galleryLanguage)card.append(el("small","",ui[galleryLanguage][6]+p.display_language));}row.dataset.project=p.project_code;row.append(card,el("div","student-strip"));list.append(row);
  }
- if(!projects.length)list.textContent="目前尚無作品 / No works / 作品なし";
+ if(!projects.length)list.textContent=({"zh-Hant":"目前尚無作品",en:"No works yet",ja:"作品はまだありません"})[galleryLanguage];
 }
 let studentRequest=0;
 async function loadStudentWorks(){
@@ -117,7 +117,7 @@ async function loadProjects() {
   } catch (error) {
     if(request!==projectRequest)return;
     console.error("讀取學生作品失敗：", error);
-    list.textContent = "讀取作品失敗 / Unable to load works / 読み込み失敗";
+    list.textContent = ({"zh-Hant":"讀取作品失敗",en:"Unable to load works",ja:"作品を読み込めません"})[galleryLanguage];
   }
 }
 
@@ -159,7 +159,8 @@ const ui={
 en:["Search works","P code or work title","Independent student works (S series)","Student works unavailable","Version history","Views: ","Displayed language: "],
 ja:["作品検索","P番号または作品名","独立学生作品（Sシリーズ）","学生作品を取得できません","更新履歴","閲覧数：","表示言語："]};
 const fixedTranslations=[[".nav-links a[href='#projects']","學生作品","Works","作品"],[".nav-links a[href='#goals']","研究室目標","Mission","研究室の目標"],[".hero h1","好玩實驗室","SBI Lab","SBIラボ"],[".vision","來打造一個可參訪的好玩實驗室吧","Explore our open laboratory","見学できる楽しい研究室へ"],[".primary-btn","瀏覽學生作品","Browse works","作品を見る"],["#projects h2","學生作品","Works","作品"],["#projects .section-note","探索實驗室的數位作品與歷史版本。","Explore digital works and their version history.","デジタル作品と更新履歴を見る。"],["#goals h2","智慧商情研究室目標","SBI Lab mission","SBIラボの目標"],["a[href='admin.html']","管理登入","Admin login","管理者ログイン"]];
-function applyLanguage(){for(const [selector,...labels] of fixedTranslations){const node=document.querySelector(selector);if(node)node.textContent=labels[languages.indexOf(galleryLanguage)];}document.documentElement.lang=galleryLanguage;const t=ui[galleryLanguage];document.querySelector('label[for="gallerySearch"]').textContent=t[0];document.getElementById("gallerySearch").placeholder=t[1];document.querySelector("#independentSection h2").textContent=t[2];}
+fixedTranslations.push(...[[".eyebrow","慈濟大學 · 智慧永續管理學院 · 經營管理學系","Tzu Chi University · Department of Business Management","慈済大学 · 経営管理学科"],[".formal-name p:first-child","智慧商情研究室","Smart Business Intelligence Lab","スマートビジネスインテリジェンス研究室"],["#labStaff","主持人：經管系林俊銘老師，顧問：資管系賴志明老師、醫管系胡凱揚老師","Director: Prof. Chun-Ming Lin · Advisors: Prof. Lai and Prof. Hu","研究室責任者：林俊銘 教員 · 顧問：賴志明 教員、胡凱揚 教員"],["#projects .section-kicker","數位作品","Digital Works","デジタル作品"],["#goals .section-kicker","研究室使命","Mission","研究室の使命"],[".goal-card:nth-child(1) p","管理智慧商情研究室","Manage the SBI Lab","研究室の運営"],[".goal-card:nth-child(2) p","管理智慧商店設備","Manage smart retail equipment","スマート店舗設備の管理"],[".goal-card:nth-child(3) p","設計開發商情專案，管理商情伺服器","Develop business intelligence projects and manage servers","ビジネスインテリジェンスの開発とサーバー管理"],[".goal-card:nth-child(4) p","協助經營管理學系專題製作或相關課程","Support student projects and business management courses","経営管理学科の課題研究と授業を支援"],[".goal-card:nth-child(5) p","參與智慧商情相關計畫或研究","Participate in business intelligence projects and research","関連プロジェクトと研究への参加"],["#pageCounterLabel","主網頁點閱：","Page views: ","ページ閲覧数："],["#footerInstitution","慈濟大學｜經營管理學系｜","Tzu Chi University | Department of Business Management | ","慈済大学｜経営管理学科｜"],["#footerLab","好玩實驗室","SBI Lab","SBIラボ"],["#footerQA","（驗收中）"," (under review)","（検証中）"],[".site-footer p:first-child","好玩實驗室｜智慧商情研究室｜Smart Business Intelligence Lab (SBI Lab)","Smart Business Intelligence Lab (SBI Lab)","SBIラボ｜スマートビジネスインテリジェンス研究室"]]);
+function applyLanguage(){document.title=({"zh-Hant":"好玩實驗室｜智慧商情研究室",en:"SBI Lab | Digital Works",ja:"SBIラボ｜デジタル作品"})[galleryLanguage];for(const [selector,...labels] of fixedTranslations){const node=document.querySelector(selector);if(node)node.textContent=labels[languages.indexOf(galleryLanguage)];}document.documentElement.lang=galleryLanguage;const t=ui[galleryLanguage];document.querySelector('label[for="gallerySearch"]').textContent=t[0];document.getElementById("gallerySearch").placeholder=t[1];document.querySelector("#independentSection h2").textContent=t[2];}
 languageSelect.addEventListener("change",()=>{galleryLanguage=languageSelect.value;try{localStorage.setItem("P101_language",galleryLanguage);}catch{}applyLanguage();loadProjects();});
 applyLanguage();
 init();
