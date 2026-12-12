@@ -30,12 +30,12 @@ create policy published_read on p101_gallery_private."TblP101StudentWorks" for s
 create policy manager_read on p101_gallery_private."TblP101StudentWorks" for select to authenticated using(exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid())));
 create policy manager_insert on p101_gallery_private."TblP101StudentWorks" for insert to authenticated with check(exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid())));
 create policy manager_update on p101_gallery_private."TblP101StudentWorks" for update to authenticated using(exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid()))) with check(exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid())));
-create function public."P101_ListStudentWorks"() returns table(student_work_id uuid,student_code text,project_code text,work_name text,author_name text,target_url text,thumbnail_url text,original_language text,sort_order integer) language sql stable security invoker set search_path='' as $$
+create function public."P101_ListStudentWorks"() returns table(student_work_id uuid,student_code text,project_code text,work_name text,author_name text,target_url text,thumbnail_url text,original_language text,sort_order integer) language sql stable security invoker set search_path='' as $p101body$
 select w.student_work_id,case when w.project_code is null then 'S'||lpad(w.student_number::text,greatest(3,length(w.student_number::text)),'0') end,w.project_code,w.work_name,w.author_name,w.target_url,w.thumbnail_url,w.original_language,w.sort_order from p101_gallery_private."TblP101StudentWorks" w where w.is_active order by w.sort_order,w.student_number;
-$$;
+$p101body$;
 revoke all on function public."P101_ListStudentWorks"() from public,anon,authenticated;
 grant execute on function public."P101_ListStudentWorks"() to anon,authenticated;
-create function public."P101_SaveStudentWork"(p_id uuid,p_project text,p_name text,p_author text,p_url text,p_thumbnail text,p_language text,p_sort integer,p_active boolean) returns uuid language plpgsql security invoker set search_path='' as $
+create function public."P101_SaveStudentWork"(p_id uuid,p_project text,p_name text,p_author text,p_url text,p_thumbnail text,p_language text,p_sort integer,p_active boolean) returns uuid language plpgsql security invoker set search_path='' as $p101body$
 declare v_id uuid;
 begin
  if not exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid())) then raise exception 'Not authorized' using errcode='42501'; end if;
@@ -47,12 +47,12 @@ begin
  if v_id is null then raise exception 'Work not found or project cannot be changed'; end if;
  end if;
  return v_id;
-end $;
+end $p101body$;
 revoke all on function public."P101_SaveStudentWork"(uuid,text,text,text,text,text,text,integer,boolean) from public,anon,authenticated;
 grant execute on function public."P101_SaveStudentWork"(uuid,text,text,text,text,text,text,integer,boolean) to authenticated;
-create function public."P101_AdminListStudentWorks"() returns table(student_work_id uuid,student_number bigint,project_code text,work_name text,author_name text,target_url text,thumbnail_url text,original_language text,sort_order integer,is_active boolean) language sql stable security invoker set search_path='' as $
+create function public."P101_AdminListStudentWorks"() returns table(student_work_id uuid,student_number bigint,project_code text,work_name text,author_name text,target_url text,thumbnail_url text,original_language text,sort_order integer,is_active boolean) language sql stable security invoker set search_path='' as $p101body$
 select w.student_work_id,w.student_number,w.project_code,w.work_name,w.author_name,w.target_url,w.thumbnail_url,w.original_language,w.sort_order,w.is_active from p101_gallery_private."TblP101StudentWorks" w where exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid())) order by w.sort_order,w.student_work_id;
-$;
+$p101body$;
 revoke all on function public."P101_AdminListStudentWorks"() from public,anon,authenticated;
 grant execute on function public."P101_AdminListStudentWorks"() to authenticated;
 commit;
