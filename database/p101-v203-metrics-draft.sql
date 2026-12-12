@@ -2,6 +2,11 @@
 begin;
 alter table public."P101_Projects" add column if not exists first_published_on date;
 alter table p101_gallery_private."TblP101StudentWorks" add column if not exists first_published_on date;
+-- Existing records retain unknown publication dates; only new records auto-record.
+alter table public."P101_Projects" add column if not exists publication_pending boolean not null default false;
+alter table p101_gallery_private."TblP101StudentWorks" add column if not exists publication_pending boolean not null default false;
+alter table public."P101_Projects" alter column publication_pending set default true;
+alter table p101_gallery_private."TblP101StudentWorks" alter column publication_pending set default true;
 create table if not exists p101_gallery_private."TblP101StudentCounters" (
  student_work_id uuid primary key references p101_gallery_private."TblP101StudentWorks"(student_work_id),
  view_count bigint not null default 0 check(view_count>=0)
@@ -12,10 +17,9 @@ grant select,insert,update on p101_gallery_private."TblP101StudentCounters" to s
 create or replace function p101_gallery_private."P101_RecordFirstPublication"() returns trigger
 language plpgsql security invoker set search_path='' as $body$
 begin
- if TG_OP='INSERT' then
-  if new.is_active and new.first_published_on is null then new.first_published_on := (now() at time zone 'Asia/Taipei')::date; end if;
- elsif new.is_active and not old.is_active and new.first_published_on is null then
-  new.first_published_on := (now() at time zone 'Asia/Taipei')::date;
+ if new.is_active and new.publication_pending then
+  if new.first_published_on is null then new.first_published_on := (now() at time zone 'Asia/Taipei')::date; end if;
+  new.publication_pending := false;
  end if;
  return new;
 end;
