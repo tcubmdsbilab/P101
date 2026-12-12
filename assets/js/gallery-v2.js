@@ -73,7 +73,7 @@ function renderProjects(projects) {
  const link=(v,label)=>{const n=el("a","project-title",label);try{const u=new URL(v.target_url);if(u.protocol!=="https:"||u.username||u.password)return n;n.href=u.href;n.target="_blank";n.rel="noopener noreferrer";n.dataset.trackLink="";n.dataset.counterKey=v.counter_key;}catch{}return n;};
  for(const p of projects.sort((a,b)=>a.project_code.localeCompare(b.project_code,undefined,{numeric:true}))){
  const row=el("article","gallery-row"), card=el("div","gallery-card"), latest=getLatestVersion(p);
- card.append(projectCover(p.project_code),latest?link(latest,p.project_name):el("h3","",p.project_name),el("p","",p.short_description));
+ const cover=projectCover(p.project_code);const title=latest?link(latest,p.project_name):el("h3","",p.project_name);if(latest&&title.hasAttribute("href")){const iconLink=link(latest,p.project_name);iconLink.className=cover.className+" cover-link";iconLink.setAttribute("aria-label",p.project_name);iconLink.replaceChildren(...cover.childNodes);card.append(iconLink);}else card.append(cover);card.append(title,el("p","",p.short_description));
  if(latest){const c=el("strong","",counterValue(latest.counter_key));c.dataset.counter=latest.counter_key;const count=el("div","gallery-count");count.append(el("span","counter-label",ui[galleryLanguage][5]),c);card.append(count);} if(p.display_language&&p.display_language!=="und"){card.lang=p.display_language;if(p.display_language!==galleryLanguage)card.append(el("small","",ui[galleryLanguage][6]+p.display_language));}row.dataset.project=p.project_code;row.append(card,el("div","student-strip"));list.append(row);
  }
  if(!projects.length)list.textContent=({"zh-Hant":"目前尚無作品",en:"No works yet",ja:"作品はまだありません"})[galleryLanguage];
@@ -90,11 +90,11 @@ async function loadStudentWorks(){
  for(const w of works){
  const parent=w.project_code?strips.get(w.project_code):independent;if(!parent)continue;
  const card=document.createElement("article");card.className="gallery-card student-card";
- const cover=document.createElement("div");cover.className="gallery-cover";cover.textContent=w.student_code||"Student Work";
+ const cover=document.createElement("div");cover.className="gallery-cover";cover.textContent=w.student_code||"Student\nWork";
  try{const u=new URL(w.thumbnail_url);if(u.protocol==="https:"&&!u.username&&!u.password){const img=document.createElement("img");img.src=u.href;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();cover.append(img);}}catch{}
  const link=document.createElement("a");link.textContent=w.work_name;link.className="project-title";link.lang=w.display_language||w.original_language;
  try{const u=new URL(w.target_url);if(u.protocol==="https:"&&!u.username&&!u.password){link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";}}catch{}
- const author=document.createElement("p");author.textContent=w.author_name;card.append(cover,link,author);if(link.lang!==galleryLanguage){const note=document.createElement("small");note.textContent=({"zh-Hant":"原文：","en":"Original: ","ja":"原文："}[galleryLanguage])+link.lang;card.append(note);}parent.append(card);
+ const author=document.createElement("p");author.textContent=w.author_name;if(link.hasAttribute("href")){const iconLink=link.cloneNode(false);iconLink.className=cover.className+" cover-link";iconLink.setAttribute("aria-label",w.work_name);iconLink.replaceChildren(...cover.childNodes);card.append(iconLink);}else card.append(cover);card.append(link,author);if(link.lang!==galleryLanguage){const note=document.createElement("small");note.textContent=({"zh-Hant":"原文：","en":"Original: ","ja":"原文："}[galleryLanguage])+link.lang;card.append(note);}parent.append(card);
  }
  document.getElementById("independentSection").hidden=!independent.children.length;document.getElementById("studentStatus").textContent="";applySearch();
 }
