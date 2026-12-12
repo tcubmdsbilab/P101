@@ -18,11 +18,30 @@ Deno.serve(async(req)=>{
  const raw=await req.text();if(raw.length>16000)return reply(413,{error:"Payload too large"});
  let b;try{b=JSON.parse(raw);}catch{return reply(400,{error:"Invalid JSON"});}
  if(!b||typeof b!=="object"||Array.isArray(b))return reply(400,{error:"Invalid payload"});
+ const action=b.action||"register";
+ const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
+ if(action==="list"){
+ const r=await admin.from("P101_Projects").select("project_code,project_name,short_description,is_active").order("project_code");
+ if(r.error)return reply(500,{error:"List unavailable"});
+ return reply(200,{projects:r.data});
+ }
+ if(action==="edit"){
+ if(typeof b.project_code!=="string"||typeof b.project_name!=="string"||typeof b.short_description!=="string"||typeof b.is_active!=="boolean")return reply(400,{error:"Invalid fields"});
+ const r=await admin.rpc("P101_EditProject",{p_code:b.project_code,p_name:b.project_name,p_description:b.short_description,p_active:b.is_active});
+ return r.error?reply(400,{error:"Edit rejected"}):reply(200,{ok:true});
+ }
+ if(action==="version"){
+ if(["project_code","version_code","version_label","version_note","target_url"].some(k=>typeof b[k]!=="string"))return reply(400,{error:"Invalid fields"});
+ let t;try{t=new URL(b.target_url);}catch{return reply(400,{error:"Invalid URL"});}
+ if(t.protocol!=="https:"||t.username||t.password)return reply(400,{error:"Invalid URL"});
+ const r=await admin.rpc("P101_AddProjectVersion",{p_code:b.project_code,p_version:b.version_code,p_label:b.version_label,p_note:b.version_note,p_url:t.href});
+ return r.error?reply(r.error.code==="23505"?409:400,{error:"Version rejected"}):reply(201,{version_key:r.data});
+ }
+ if(action!=="register")return reply(400,{error:"Unknown action"});
  const fields=["project_code","project_name","short_description","version_code","version_label","version_note","target_url"];
  if(fields.some(k=>typeof b[k]!=="string"))return reply(400,{error:"Invalid fields"});
  let target;try{target=new URL(b.target_url);}catch{return reply(400,{error:"Invalid URL"});}
  if(target.protocol!=="https:"||target.username||target.password)return reply(400,{error:"Invalid URL"});
- const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
  const result=await admin.rpc("P101_RegisterProject",{p_code:b.project_code,p_name:b.project_name,p_description:b.short_description,p_version:b.version_code,p_label:b.version_label,p_note:b.version_note,p_url:target.href});
  if(result.error)return reply(result.error.code==="23505"?409:400,{error:"Registration rejected"});
  return reply(201,{version_key:result.data});
