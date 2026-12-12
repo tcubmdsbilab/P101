@@ -16,3 +16,14 @@ body::before,body::after,.hero-inner::after{display:none}
 
 /* V2.0.1: compact project cards and individually designed vector icons */
 .project-art{background:#eee5d2;display:flex;flex-direction:column;justify-content:center;gap:3px;color:#526638}.project-art::before{display:none}.project-art svg{width:37px;height:37px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.project-art span{background:none;padding:0;color:#514335;font-size:.85rem}.gallery-count{grid-column:2;display:flex;align-items:baseline;gap:4px;white-space:nowrap}.gallery-card:not(.student-card) .gallery-cover{grid-row:span 4}.gallery-card small{grid-column:2}
+
+/* V2.0.2: ordered, variable-width gallery cards. */
+#galleryView{margin-left:auto;display:inline-flex;flex-shrink:0;border:1px solid #d5c8b4;border-radius:999px;overflow:hidden;background:#fffdf8}#galleryView button{font:inherit;font-size:.88rem;padding:7px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}#galleryView button[aria-pressed=true]{background:#526638;color:#fff}#galleryView button:focus-visible{outline:2px solid #423326;outline-offset:-3px}
+#projectList[data-view="card"]{display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;justify-content:flex-start;gap:12px;background:transparent;border:0;padding:0}
+#projectList[data-view="card"]>.gallery-row{display:flex;flex:0 1 auto;width:max-content;max-width:100%;min-width:0;gap:0;padding:8px;background:#fffdf8;border:1px solid var(--line);border-radius:10px;align-items:stretch;box-sizing:border-box}
+#projectList[data-view="card"]>.gallery-row>.gallery-card{flex:0 0 320px;width:320px;max-width:100%;box-sizing:border-box;grid-template-columns:90px minmax(0,1fr);padding:6px}
+#projectList[data-view="card"]>.gallery-row>.student-strip{flex:0 1 auto;width:max-content;max-width:100%;min-width:0;padding:4px 8px;margin-left:4px;align-items:stretch}
+#projectList[data-view="card"]>.gallery-row>.student-strip:empty{display:none}
+#projectList[data-view="card"] .student-card{flex:0 0 135px;width:135px;box-sizing:border-box}
+#independentWorks[data-view="card"]{flex-wrap:wrap;overflow:visible;border-left:0;padding-left:0}#independentWorks[data-view="card"]>.student-card{background:#fffdf8;border:1px solid var(--line);border-radius:8px;padding:8px}
+@media(max-width:700px){#galleryView{margin-left:auto}#projectList[data-view="card"]>.gallery-row{width:100%;flex-direction:column}#projectList[data-view="card"]>.gallery-row>.gallery-card{flex:0 0 auto;width:100%}#projectList[data-view="card"]>.gallery-row>.student-strip{width:100%;margin:0;border-left:0;border-top:1px solid var(--line);box-sizing:border-box}#projectList[data-view="card"] .student-card{flex-basis:125px}}
