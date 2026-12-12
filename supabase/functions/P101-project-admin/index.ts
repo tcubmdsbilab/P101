@@ -36,7 +36,7 @@ Deno.serve(async(req)=>{
  return r.error?reply(400,{error:"Translation rejected"}):reply(200,{ok:true});
  }
  if(action==="list"){
- const r=await admin.from("P101_Projects").select("project_code,project_name,short_description,is_active").order("project_code");
+ const r=await admin.rpc("P101_AdminListProjects");
  if(r.error)return reply(500,{error:"List unavailable"});
  return reply(200,{projects:r.data});
  }
