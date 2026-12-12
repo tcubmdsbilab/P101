@@ -70,7 +70,7 @@ function renderProjects(projects) {
  card.append(el("div","gallery-cover",p.project_code),latest?link(latest,p.project_name):el("h3","",p.project_name),el("p","",p.short_description));
  const d=el("details","version-details");d.append(el("summary","","歷史版本 / Versions"));
  for(const v of p.versions){const r=el("div","version-row");r.append(link(v,v.version_label||v.version_code),el("span","",v.version_note));const c=el("strong","",counterValue(v.counter_key));c.dataset.counter=v.counter_key;r.append(c);d.append(r);}
- card.append(d);row.append(card,el("div","student-strip"));list.append(row);
+ if(latest){const c=el("strong","",counterValue(latest.counter_key));c.dataset.counter=latest.counter_key;card.append(el("span","counter-label","點閱數："),c);} card.append(d);row.append(card,el("div","student-strip"));list.append(row);
  }
  if(!projects.length)list.textContent="目前尚無作品 / No works / 作品なし";
 }
@@ -116,4 +116,5 @@ async function init() {
   }
 }
 
+document.getElementById("gallerySearch")?.addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll(".gallery-row").forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(q);row.style.display=row.hidden?"none":"";});});
 init();
