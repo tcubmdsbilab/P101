@@ -27,3 +27,6 @@ body::before,body::after,.hero-inner::after{display:none}
 #projectList[data-view="card"] .student-card{flex:0 0 135px;width:135px;box-sizing:border-box}
 #independentWorks[data-view="card"]{flex-wrap:wrap;overflow:visible;border-left:0;padding-left:0}#independentWorks[data-view="card"]>.student-card{background:#fffdf8;border:1px solid var(--line);border-radius:8px;padding:8px}
 @media(max-width:700px){#galleryView{margin-left:auto}#projectList[data-view="card"]>.gallery-row{width:100%;flex-direction:column}#projectList[data-view="card"]>.gallery-row>.gallery-card{flex:0 0 auto;width:100%}#projectList[data-view="card"]>.gallery-row>.student-strip{width:100%;margin:0;border-left:0;border-top:1px solid var(--line);box-sizing:border-box}#projectList[data-view="card"] .student-card{flex-basis:125px}}
+
+/* Clickable work covers */
+.student-card .gallery-cover{white-space:pre-line;text-align:center;line-height:1.15;letter-spacing:.04em}.gallery-cover.cover-link{text-decoration:none;cursor:pointer;transition:filter .15s}.gallery-cover.cover-link:hover{filter:brightness(.94)}.gallery-cover.cover-link:focus-visible{outline:2px solid #526638;outline-offset:3px}
