@@ -50,8 +50,8 @@ begin
 end $;
 revoke all on function public."P101_SaveStudentWork"(uuid,text,text,text,text,text,text,integer,boolean) from public,anon,authenticated;
 grant execute on function public."P101_SaveStudentWork"(uuid,text,text,text,text,text,text,integer,boolean) to authenticated;
-create function public."P101_AdminListStudentWorks"() returns setof p101_gallery_private."TblP101StudentWorks" language sql stable security invoker set search_path='' as $
-select w.* from p101_gallery_private."TblP101StudentWorks" w where exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid())) order by w.sort_order,w.student_work_id;
+create function public."P101_AdminListStudentWorks"() returns table(student_work_id uuid,student_number bigint,project_code text,work_name text,author_name text,target_url text,thumbnail_url text,original_language text,sort_order integer,is_active boolean) language sql stable security invoker set search_path='' as $
+select w.student_work_id,w.student_number,w.project_code,w.work_name,w.author_name,w.target_url,w.thumbnail_url,w.original_language,w.sort_order,w.is_active from p101_gallery_private."TblP101StudentWorks" w where exists(select 1 from p101_gallery_private."TblP101GalleryManagers" where user_id=(select auth.uid())) order by w.sort_order,w.student_work_id;
 $;
 revoke all on function public."P101_AdminListStudentWorks"() from public,anon,authenticated;
 grant execute on function public."P101_AdminListStudentWorks"() to authenticated;
