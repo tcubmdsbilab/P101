@@ -20,6 +20,16 @@ Deno.serve(async(req)=>{
  if(!b||typeof b!=="object"||Array.isArray(b))return reply(400,{error:"Invalid payload"});
  const action=b.action||"register";
  const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
+ if(action==="language"){
+ if(typeof b.project_code!=="string"||!["zh-Hant","en","ja"].includes(b.language))return reply(400,{error:"Invalid language"});
+ const r=await admin.rpc("P101_SetProjectLanguage",{p_code:b.project_code,p_language:b.language});
+ return r.error?reply(400,{error:"Language rejected"}):reply(200,{ok:true});
+ }
+ if(action==="translation"){
+ if(["project_code","language","project_name","short_description","status"].some(k=>typeof b[k]!=="string")||!["zh-Hant","en","ja"].includes(b.language)||!["draft","published","withdrawn"].includes(b.status))return reply(400,{error:"Invalid translation"});
+ const r=await admin.rpc("P101_SaveProjectText",{p_code:b.project_code,p_language:b.language,p_name:b.project_name,p_description:b.short_description,p_status:b.status});
+ return r.error?reply(400,{error:"Translation rejected"}):reply(200,{ok:true});
+ }
  if(action==="list"){
  const r=await admin.from("P101_Projects").select("project_code,project_name,short_description,is_active").order("project_code");
  if(r.error)return reply(500,{error:"List unavailable"});
