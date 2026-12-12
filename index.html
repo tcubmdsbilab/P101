@@ -6,7 +6,7 @@
   <title>好玩實驗室｜智慧商情研究室</title>
   <meta name="description" content="好玩實驗室，智慧商情研究室入口網站，展示學生作品與可參訪的研究室成果。" />
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="assets/css/gallery-v2.css?v=5" />
+  <link rel="stylesheet" href="assets/css/gallery-v2.css?v=6" />
 </head>
 <body>
   <header class="hero">
@@ -50,8 +50,8 @@
         <p class="section-note">探索實驗室的數位作品。</p>
       </div>
 
-      <div class="gallery-toolbar"><div id="seriesFilter" role="group" aria-label="作品分類"><button type="button" data-series="all" aria-pressed="true">全部</button><button type="button" data-series="P" aria-pressed="false">P 系列</button><button type="button" data-series="S" aria-pressed="false">S 系列</button></div><label for="gallerySearch">搜尋作品</label><input id="gallerySearch" type="search" placeholder="P 編號或作品名稱"></div>
-      <div id="projectList" class="project-list" aria-live="polite">
+      <div class="gallery-toolbar"><div id="seriesFilter" role="group" aria-label="作品分類"><button type="button" data-series="all" aria-pressed="true">全部</button><button type="button" data-series="P" aria-pressed="false">P 系列</button><button type="button" data-series="S" aria-pressed="false">S 系列</button></div><label for="gallerySearch">搜尋作品</label><input id="gallerySearch" type="search" placeholder="P 編號或作品名稱"><div id="galleryView" role="group" aria-label="顯示模式"><button type="button" data-view="row" aria-pressed="false">列式展覽</button><button type="button" data-view="card" aria-pressed="true">卡片展覽</button></div></div>
+      <div id="projectList" class="project-list" data-view="card" aria-live="polite">
         <div class="loading-card">正在讀取學生作品資料……</div>
       </div>
     </section>
@@ -75,11 +75,11 @@
   <footer class="site-footer">
     <p>好玩實驗室｜智慧商情研究室｜Smart Business Intelligence Lab (SBI Lab)</p>
     <p>Department of Business Management, Tzu Chi University</p>
-  <p><span id="footerInstitution">慈濟大學｜經營管理學系｜</span><a id="footerLab" href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web V2.0.1 · SDS v4.0<span id="footerQA">（驗收中）</span></p>
+  <p><span id="footerInstitution">慈濟大學｜經營管理學系｜</span><a id="footerLab" href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web V2.0.2 · SDS v4.0<span id="footerQA">（驗收中）</span></p>
   <p><a href="admin.html">管理登入</a></p></footer>
 
   <script src="config.js?v=8"></script>
-  <script src="assets/js/gallery-v2.js?v=10"></script>
+  <script src="assets/js/gallery-v2.js?v=11"></script>
 
 <script defer src="analytics/v0.1/analytics.js"
         data-project="P101"></script>
