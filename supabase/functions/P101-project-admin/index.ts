@@ -20,6 +20,11 @@ Deno.serve(async(req)=>{
  if(!b||typeof b!=="object"||Array.isArray(b))return reply(400,{error:"Invalid payload"});
  const action=b.action||"register";
  const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
+ if(action==="translation-list"){
+ if(typeof b.project_code!=="string")return reply(400,{error:"Invalid project"});
+ const r=await admin.rpc("P101_AdminProjectTexts",{p_code:b.project_code});
+ return r.error?reply(400,{error:"Read rejected"}):reply(200,r.data);
+ }
  if(action==="language"){
  if(typeof b.project_code!=="string"||!["zh-Hant","en","ja"].includes(b.language))return reply(400,{error:"Invalid language"});
  const r=await admin.rpc("P101_SetProjectLanguage",{p_code:b.project_code,p_language:b.language});
