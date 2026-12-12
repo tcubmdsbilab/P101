@@ -1,4 +1,4 @@
--- V2.0.3 student counter write API draft. Apply after metrics schema.
+-- V2.0.3 student counter write API draft. Apply after metrics schema AND lifecycle schema.
 begin;
 create table if not exists p101_gallery_private."TblP101StudentClickLimits" (
  student_work_id uuid not null references p101_gallery_private."TblP101StudentWorks"(student_work_id),
@@ -15,7 +15,7 @@ declare n bigint; accepted uuid;
 begin
  if p_session_hash is null or p_session_hash !~ '^[0-9a-f]{64}$' then raise exception 'Invalid session'; end if;
  perform 1 from p101_gallery_private."TblP101StudentWorks" w
- where w.student_work_id=p_id and w.is_active and
+ where w.student_work_id=p_id and w.is_active and not w.is_unavailable and
  (w.project_code is null or exists(select 1 from public."P101_Projects" p where p.project_code=w.project_code and p.is_active))
  for share of w;
  if not found then raise exception 'Work unavailable'; end if;
