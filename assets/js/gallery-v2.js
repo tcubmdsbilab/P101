@@ -72,9 +72,9 @@ function renderProjects(projects) {
  for(const p of projects.sort((a,b)=>a.project_code.localeCompare(b.project_code,undefined,{numeric:true}))){
  const row=el("article","gallery-row"), card=el("div","gallery-card"), latest=getLatestVersion(p);
  card.append(el("div","gallery-cover",p.project_code),latest?link(latest,p.project_name):el("h3","",p.project_name),el("p","",p.short_description));
- const d=el("details","version-details");d.append(el("summary","","歷史版本 / Versions"));
+ const d=el("details","version-details");d.append(el("summary","",ui[galleryLanguage][4]));
  for(const v of p.versions){const r=el("div","version-row");r.append(link(v,v.version_label||v.version_code),el("span","",v.version_note));const c=el("strong","",counterValue(v.counter_key));c.dataset.counter=v.counter_key;r.append(c);d.append(r);}
- if(latest){const c=el("strong","",counterValue(latest.counter_key));c.dataset.counter=latest.counter_key;card.append(el("span","counter-label","點閱數："),c);} card.append(d);row.dataset.project=p.project_code;row.append(card,el("div","student-strip"));list.append(row);
+ if(latest){const c=el("strong","",counterValue(latest.counter_key));c.dataset.counter=latest.counter_key;card.append(el("span","counter-label",ui[galleryLanguage][5]),c);} card.append(d);if(p.display_language){card.lang=p.display_language;if(p.display_language!==galleryLanguage)card.append(el("small","",ui[galleryLanguage][6]+p.display_language));}row.dataset.project=p.project_code;row.append(card,el("div","student-strip"));list.append(row);
  }
  if(!projects.length)list.textContent="目前尚無作品 / No works / 作品なし";
 }
@@ -96,17 +96,26 @@ async function loadStudentWorks(){
  try{const u=new URL(w.target_url);if(u.protocol==="https:"){link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";}}catch{}
  const author=document.createElement("p");author.textContent=w.author_name;card.append(cover,link,author);if(link.lang!==galleryLanguage){const note=document.createElement("small");note.textContent=({"zh-Hant":"原文：","en":"Original: ","ja":"原文："}[galleryLanguage])+link.lang;card.append(note);}parent.append(card);
  }
- document.getElementById("independentSection").hidden=!independent.children.length;document.getElementById("studentStatus").textContent="";
+ document.getElementById("independentSection").hidden=!independent.children.length;document.getElementById("studentStatus").textContent="";applySearch();
 }
+let projectRequest=0;
 async function loadProjects() {
+ const request=++projectRequest; ++studentRequest; const lang=galleryLanguage;
   const list = document.getElementById("projectList");
   try {
     const data = await apiCall("list_projects");
     const projects = normalizeProjects(data.projects || [], data.counters || []);
+    try {
+      const r=await fetch(config.SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/P101-project-texts",{method:"POST",headers:{apikey:config.SUPABASE_ANON_KEY,Authorization:"Bearer "+config.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({language:lang})});
+      if(r.ok){const d=await r.json();const texts=new Map(d.projects.map(t=>[t.project_code,t]));for(const p of projects){const t=texts.get(p.project_code);if(t)Object.assign(p,t);}}
+    }catch(e){console.warn("Localization unavailable",e);}
+    if(request!==projectRequest)return;
     renderProjects(projects);
     bindTrackingLinks();
+    applySearch();
     try{await loadStudentWorks();}catch(e){console.warn(e);document.getElementById("studentStatus").textContent=ui[galleryLanguage][3];}
   } catch (error) {
+    if(request!==projectRequest)return;
     console.error("讀取學生作品失敗：", error);
     list.textContent = "讀取作品失敗 / Unable to load works / 読み込み失敗";
   }
@@ -141,15 +150,16 @@ async function init() {
   }
 }
 
-document.getElementById("gallerySearch")?.addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll(".gallery-row").forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(q);row.style.display=row.hidden?"none":"";});});
+function applySearch(){const q=document.getElementById("gallerySearch").value.trim().toLowerCase();for(const row of document.querySelectorAll(".gallery-row,#independentWorks .student-card")){row.hidden=!row.textContent.toLowerCase().includes(q);row.style.display=row.hidden?"none":"";}}
+document.getElementById("gallerySearch").addEventListener("input",applySearch);
 const languageSelect=document.getElementById("galleryLanguage");
 languageSelect.value=galleryLanguage;
 const ui={
-"zh-Hant":["搜尋作品","P 編號或作品名稱","S 系列獨立學生作品","學生作品暫未提供"],
-en:["Search works","P code or work title","Independent student works (S series)","Student works unavailable"],
-ja:["作品検索","P番号または作品名","独立学生作品（Sシリーズ）","学生作品を取得できません"]};
+"zh-Hant":["搜尋作品","P 編號或作品名稱","S 系列獨立學生作品","學生作品暫未提供","歷史版本","點閱數：","顯示語言："],
+en:["Search works","P code or work title","Independent student works (S series)","Student works unavailable","Version history","Views: ","Displayed language: "],
+ja:["作品検索","P番号または作品名","独立学生作品（Sシリーズ）","学生作品を取得できません","更新履歴","閲覧数：","表示言語："]};
 const fixedTranslations=[[".nav-links a[href='#projects']","學生作品","Works","作品"],[".nav-links a[href='#goals']","研究室目標","Mission","研究室の目標"],[".hero h1","好玩實驗室","SBI Lab","SBIラボ"],[".vision","來打造一個可參訪的好玩實驗室吧","Explore our open laboratory","見学できる楽しい研究室へ"],[".primary-btn","瀏覽學生作品","Browse works","作品を見る"],["#projects h2","學生作品","Works","作品"],["#projects .section-note","探索實驗室的數位作品與歷史版本。","Explore digital works and their version history.","デジタル作品と更新履歴を見る。"],["#goals h2","智慧商情研究室目標","SBI Lab mission","SBIラボの目標"],["a[href='admin.html']","管理登入","Admin login","管理者ログイン"]];
 function applyLanguage(){for(const [selector,...labels] of fixedTranslations){const node=document.querySelector(selector);if(node)node.textContent=labels[languages.indexOf(galleryLanguage)];}document.documentElement.lang=galleryLanguage;const t=ui[galleryLanguage];document.querySelector('label[for="gallerySearch"]').textContent=t[0];document.getElementById("gallerySearch").placeholder=t[1];document.querySelector("#independentSection h2").textContent=t[2];}
-languageSelect.addEventListener("change",()=>{galleryLanguage=languageSelect.value;try{localStorage.setItem("P101_language",galleryLanguage);}catch{}applyLanguage();loadStudentWorks().catch(()=>{document.getElementById("studentStatus").textContent=ui[galleryLanguage][3];});});
+languageSelect.addEventListener("change",()=>{galleryLanguage=languageSelect.value;try{localStorage.setItem("P101_language",galleryLanguage);}catch{}applyLanguage();loadProjects();});
 applyLanguage();
 init();
