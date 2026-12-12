@@ -70,9 +70,27 @@ function renderProjects(projects) {
  card.append(el("div","gallery-cover",p.project_code),latest?link(latest,p.project_name):el("h3","",p.project_name),el("p","",p.short_description));
  const d=el("details","version-details");d.append(el("summary","","歷史版本 / Versions"));
  for(const v of p.versions){const r=el("div","version-row");r.append(link(v,v.version_label||v.version_code),el("span","",v.version_note));const c=el("strong","",counterValue(v.counter_key));c.dataset.counter=v.counter_key;r.append(c);d.append(r);}
- if(latest){const c=el("strong","",counterValue(latest.counter_key));c.dataset.counter=latest.counter_key;card.append(el("span","counter-label","點閱數："),c);} card.append(d);row.append(card,el("div","student-strip"));list.append(row);
+ if(latest){const c=el("strong","",counterValue(latest.counter_key));c.dataset.counter=latest.counter_key;card.append(el("span","counter-label","點閱數："),c);} card.append(d);row.dataset.project=p.project_code;row.append(card,el("div","student-strip"));list.append(row);
  }
  if(!projects.length)list.textContent="目前尚無作品 / No works / 作品なし";
+}
+async function loadStudentWorks(){
+ const endpoint=config.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/P101_ListStudentWorks";
+ const r=await fetch(endpoint,{method:"POST",headers:{apikey:config.SUPABASE_ANON_KEY,Authorization:"Bearer "+config.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:"{}"});
+ if(!r.ok)throw Error("Student gallery unavailable");
+ const works=await r.json(), independent=document.getElementById("independentWorks");
+ const strips=new Map([...document.querySelectorAll(".gallery-row")].map(row=>[row.dataset.project,row.querySelector(".student-strip")]));
+ independent.replaceChildren();
+ for(const w of works){
+ const parent=w.project_code?strips.get(w.project_code):independent;if(!parent)continue;
+ const card=document.createElement("article");card.className="gallery-card student-card";
+ const cover=document.createElement("div");cover.className="gallery-cover";cover.textContent=w.student_code||"Student Work";
+ try{const u=new URL(w.thumbnail_url);if(u.protocol==="https:"){const img=document.createElement("img");img.src=u.href;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();cover.append(img);}}catch{}
+ const link=document.createElement("a");link.textContent=w.work_name;link.className="project-title";link.lang=w.original_language;
+ try{const u=new URL(w.target_url);if(u.protocol==="https:"){link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";}}catch{}
+ const author=document.createElement("p");author.textContent=w.author_name;card.append(cover,link,author);parent.append(card);
+ }
+ document.getElementById("independentSection").hidden=!independent.children.length;
 }
 async function loadProjects() {
   const list = document.getElementById("projectList");
@@ -81,6 +99,7 @@ async function loadProjects() {
     const projects = normalizeProjects(data.projects || [], data.counters || []);
     renderProjects(projects);
     bindTrackingLinks();
+    try{await loadStudentWorks();}catch(e){console.warn(e);document.getElementById("studentStatus").textContent="學生作品暫未提供";}
   } catch (error) {
     console.error("讀取學生作品失敗：", error);
     list.textContent = "讀取作品失敗 / Unable to load works / 読み込み失敗";
