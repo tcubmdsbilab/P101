@@ -2,3 +2,6 @@
 
 /* V2.0.5.2: independent student works wrap in both gallery modes. */
 #independentWorks{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;align-items:flex-start;max-width:100%;box-sizing:border-box}#independentWorks>.student-card{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;scroll-snap-align:none}
+
+/* V2.0.5.4: fixed two-line metrics for all work types. */
+.gallery-count.work-metrics{display:flex;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:0;white-space:normal}.gallery-count.work-metrics>div{display:block;max-width:100%}
