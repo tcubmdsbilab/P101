@@ -8,6 +8,15 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
   <link rel="stylesheet" href="assets/css/gallery-v2.css?v=7" />
 <link rel="stylesheet" href="assets/css/gallery-v203.css?v=3">
+<style>
+.gallery-card.clickable-work{position:relative;isolation:isolate;cursor:pointer}
+.gallery-card.clickable-work .stretched-work-link{position:static}
+.stretched-work-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.clickable-work:hover{outline:1px solid #87986a}
+.clickable-work:focus-within{outline:2px solid #526638}
+.clickable-work a:not(.stretched-work-link){position:relative;z-index:2}
+#workSort{font:inherit;max-width:100%;padding:.35em .6em;border:1px solid #b6b1a3;border-radius:6px;background:inherit;color:inherit}
+</style>
 </head>
 <body>
   <header class="hero">
@@ -76,11 +85,11 @@
   <footer class="site-footer">
     <p>好玩實驗室｜智慧商情研究室｜Smart Business Intelligence Lab (SBI Lab)</p>
     <p>Department of Business Management, Tzu Chi University</p>
-  <p><span id="footerInstitution">慈濟大學｜經營管理學系｜</span><a id="footerLab" href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web V2.0.5.4 · SDS v4.0<span id="footerQA">（驗收中）</span></p>
+  <p><span id="footerInstitution">慈濟大學｜經營管理學系｜</span><a id="footerLab" href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web V2.0.5.1.4 · SDS v4.0<span id="footerQA">（驗收中）</span></p>
   <p><a href="admin.html">管理登入</a></p></footer>
 
   <script src="config.js?v=8"></script>
-  <script type="module" src="assets/js/gallery-v205.js?v=2"></script>
+  <script type="module" src="assets/js/gallery-v2051.js?v=1"></script>
 
 <script defer src="analytics/v0.1/analytics.js"
         data-project="P101"></script>
