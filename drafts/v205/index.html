@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>好玩實驗室｜智慧商情研究室</title>
+  <meta name="description" content="好玩實驗室，智慧商情研究室入口網站，展示學生作品與可參訪的研究室成果。" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/gallery-v2.css?v=7" />
+<link rel="stylesheet" href="assets/css/gallery-v203.css?v=1">
+</head>
+<body>
+  <header class="hero">
+    <nav class="topbar" aria-label="主要導覽">
+      <a class="brand-mark" href="#top" aria-label="回到首頁">InnoBase</a>
+      <div class="nav-links"><select id="galleryLanguage" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="en">English</option><option value="ja">日本語</option></select>
+        <a href="#projects">學生作品</a>
+        <a href="authors.html">作者名錄</a><a href="#goals">研究室目標</a>
+      </div>
+    </nav>
+
+    <section id="top" class="hero-inner">
+      <p class="eyebrow">慈濟大學 · 智慧永續管理學院 · 經營管理學系</p>
+      <h1>好玩實驗室</h1>
+      <p class="vision">來打造一個可參訪的好玩實驗室吧</p>
+
+      <div class="formal-name" aria-label="正式名稱">
+        <p>智慧商情研究室</p>
+        <p>Smart Business Intelligence Lab <span>(SBI Lab)</span></p>
+      </div>
+
+      <p class="motto">Explore · Learn · Think · Create · Practice</p>
+      <p class="motto" id="labStaff">主持人：經管系林俊銘老師，顧問：資管系賴志明老師、醫管系胡凱揚老師</p>
+
+      <div class="hero-actions">
+        <a class="primary-btn" href="#projects">瀏覽學生作品</a>
+        <div class="page-counter" aria-live="polite">
+          <span id="pageCounterLabel">主網頁點閱：</span><strong data-counter="P101_MAIN_PAGE">—</strong>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section id="projects" class="section projects-section">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="section-kicker">Student Works</p>
+          <h2>學生作品</h2>
+        </div>
+        <p class="section-note">探索實驗室的數位作品。</p>
+      </div>
+
+      <div class="gallery-toolbar"><div id="seriesFilter" role="group" aria-label="作品分類"><button type="button" data-series="all" aria-pressed="true">全部</button><button type="button" data-series="P" aria-pressed="false">P 系列</button><button type="button" data-series="S" aria-pressed="false">S 系列</button></div><label for="gallerySearch">搜尋作品</label><input id="gallerySearch" type="search" placeholder="P 編號或作品名稱"><div id="galleryView" role="group" aria-label="顯示模式"><button type="button" data-view="row" aria-pressed="false">列式展覽</button><button type="button" data-view="card" aria-pressed="true">卡片展覽</button></div></div>
+      <div id="projectList" class="project-list" data-view="card" aria-live="polite">
+        <div class="loading-card">正在讀取學生作品資料……</div>
+      </div>
+    </section>
+
+    <p id="galleryEmpty" class="section" role="status" hidden></p><p id="studentStatus" role="status"></p><section id="independentSection" class="section" hidden><h2>S 系列獨立學生作品</h2><div id="independentWorks" class="student-strip"></div></section>
+    <section id="goals" class="section goals-section">
+      <div class="section-heading">
+        <p class="section-kicker">Mission</p>
+        <h2>智慧商情研究室目標</h2>
+      </div>
+      <div class="goals-grid">
+        <article class="goal-card"><span>01</span><p>管理智慧商情研究室</p></article>
+        <article class="goal-card"><span>02</span><p>管理智慧商店設備</p></article>
+        <article class="goal-card"><span>03</span><p>設計開發商情專案，管理商情伺服器</p></article>
+        <article class="goal-card"><span>04</span><p>協助經營管理學系專題製作或相關課程</p></article>
+        <article class="goal-card"><span>05</span><p>參與智慧商情相關計畫或研究</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>好玩實驗室｜智慧商情研究室｜Smart Business Intelligence Lab (SBI Lab)</p>
+    <p>Department of Business Management, Tzu Chi University</p>
+  <p><span id="footerInstitution">慈濟大學｜經營管理學系｜</span><a id="footerLab" href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web V2.0.5 · SDS v4.0<span id="footerQA">（驗收中）</span></p>
+  <p><a href="admin.html">管理登入</a></p></footer>
+
+  <script src="config.js?v=8"></script>
+  <script type="module" src="assets/js/gallery-v205.js?v=1"></script>
+
+<script defer src="analytics/v0.1/analytics.js"
+        data-project="P101"></script>
+
+  
+</body>
+</html>
