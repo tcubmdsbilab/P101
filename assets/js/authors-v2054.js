@@ -1,4 +1,4 @@
-import {fetchAuthors,authorName,flag} from "./author-common-v205.js";
+import {fetchAuthors,authorName,flag} from "./author-common-v205.js?v=2055";
 const $=id=>document.getElementById(id),langs=["zh-Hant","en","ja"];let lang="zh-Hant",rows=[],failed=false;try{if(langs.includes(localStorage.getItem("P101_language")))lang=localStorage.getItem("P101_language");}catch{}
 const words={"zh-Hant":["作者名錄","返回首頁","搜尋姓名、城市、學校","所有國籍","國籍","家鄉城市","前一學校","作品","已失效","尚無符合條件的作者","無法讀取作者"],en:["Author Directory","Home","Search names, cities, schools","All countries","Nationality","Hometown","Previous school","Works","Unavailable","No matching authors","Unable to load authors"],ja:["作者名簿","ホーム","氏名・都市・学校を検索","すべての国籍","国籍","出身都市","出身校","作品","公開停止中","該当する作者はいません","作者情報を取得できません"]};
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};const localized=o=>o?.[lang]||o?.["zh-Hant"]||o?.en||o?.ja||"";
