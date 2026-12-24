@@ -48,7 +48,7 @@ async function metricsCall(action,payload={}){
  const d=await r.json();if(!r.ok||d.error)throw Error("Metrics unavailable");return d;
 }
 function setMetricLines(n,views,adv){
- const a=document.createElement("div"),b=document.createElement("div");
+ const a=document.createElement("span"),b=document.createElement("span");
  a.textContent=ui[galleryLanguage][5]+views;b.textContent="ADV: "+adv;
  n.querySelector(".metric-values").replaceChildren(a,b);
 }
@@ -72,9 +72,9 @@ function sortLabels(){const l=({"zh-Hant":["排序","系列編號","ADV"],en:["S
 function installSort(){const label=document.createElement("label");label.id="workSortLabel";label.htmlFor="workSort";const s=document.createElement("select");s.id="workSort";for(const v of ["code","adv"]){const o=document.createElement("option");o.value=v;s.append(o);}s.value=sortMode;s.addEventListener("change",()=>{sortMode=s.value;try{localStorage.setItem("P101_sort",sortMode);}catch{}sortCards();});document.getElementById("galleryView").after(label,s);sortLabels();}
 
 let metricPanelSequence=0;
-function metricNode(card,id,kind){
- const n=document.createElement("div");n.className="gallery-count work-metrics";n.dataset.metricId=id;n.dataset.metricKind=kind;
- const panel=document.createElement("div");panel.className="metric-values";panel.id="metric-values-"+(++metricPanelSequence);panel.hidden=true;
+function metricNode(title,id,kind){
+ const n=document.createElement("span");n.className="work-metrics";n.dataset.metricId=id;n.dataset.metricKind=kind;
+ const panel=document.createElement("span");panel.className="metric-values";panel.id="metric-values-"+(++metricPanelSequence);panel.hidden=true;
  const button=document.createElement("button");button.type="button";button.className="metric-toggle";
  const labels=({"zh-Hant":["顯示作品統計","隱藏作品統計"],en:["Show work statistics","Hide work statistics"],ja:["作品の統計を表示","作品の統計を非表示"]})[galleryLanguage];
  function setExpanded(expanded){panel.hidden=!expanded;button.setAttribute("aria-expanded",String(expanded));button.setAttribute("aria-label",labels[expanded?1:0]);button.title=labels[expanded?1:0];}
@@ -83,7 +83,9 @@ function metricNode(card,id,kind){
  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");
  path.setAttribute("d","M4 20h16M7 16v-5M12 16V7M17 16V4");svg.append(path);button.append(svg);
  button.addEventListener("click",event=>{event.stopPropagation();setExpanded(panel.hidden);});
- n.append(button,panel);setMetricLines(n,"—","—");card.append(n);
+ n.append(button,panel);setMetricLines(n,"—","—");
+ // The button is a sibling of the work link, never nested inside it.
+ const line=document.createElement("div");line.className="work-title-line";title.before(line);line.append(title,n);
 }
 async function refreshMetrics(){
  const req=++metricsRequest;const d=await metricsCall("list");if(req!==metricsRequest)return;
@@ -132,7 +134,7 @@ function renderProjects(projects) {
  for(const p of projects.sort((a,b)=>a.project_code.localeCompare(b.project_code,undefined,{numeric:true}))){
  const row=el("article","gallery-row"), card=el("div","gallery-card"), latest=getLatestVersion(p);
  const cover=projectCover(p.project_code);const title=latest?link(latest,p.project_name):el("h3","",p.project_name);if(latest&&title.hasAttribute("href")){const iconLink=link(latest,p.project_name);iconLink.className=cover.className+" cover-link";iconLink.setAttribute("aria-label",p.project_name);iconLink.replaceChildren(...cover.childNodes);card.append(iconLink);}else card.append(cover);card.append(title,el("p","",p.short_description));
- metricNode(card,p.project_code,"P"); if(p.display_language&&p.display_language!=="und"){card.lang=p.display_language;if(p.display_language!==galleryLanguage)card.append(el("small","",ui[galleryLanguage][6]+p.display_language));}row.dataset.project=p.project_code;row.dataset.order=Number(p.project_code.slice(1));fullCard(card,title);row.append(card,el("div","student-strip"));list.append(row);
+ metricNode(title,p.project_code,"P"); if(p.display_language&&p.display_language!=="und"){card.lang=p.display_language;if(p.display_language!==galleryLanguage)card.append(el("small","",ui[galleryLanguage][6]+p.display_language));}row.dataset.project=p.project_code;row.dataset.order=Number(p.project_code.slice(1));fullCard(card,title);row.append(card,el("div","student-strip"));list.append(row);
  }
  if(!projects.length)list.textContent=({"zh-Hant":"目前尚無作品",en:"No works yet",ja:"作品はまだありません"})[galleryLanguage];
 }
@@ -153,7 +155,7 @@ async function loadStudentWorks(){
  try{const u=new URL(w.thumbnail_url);if(u.protocol==="https:"&&!u.username&&!u.password){const img=document.createElement("img");img.src=u.href;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();cover.append(img);}}catch{}
  const link=document.createElement("a");link.textContent=w.work_name;link.className="project-title";link.lang=w.display_language||w.original_language;
  try{if(unavailable||!states.has(w.student_work_id))throw Error();const u=new URL(w.target_url);if(u.protocol==="https:"&&!u.username&&!u.password){link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";}}catch{}
- const author=document.createElement("p");author.textContent=w.author_name;const matches=authors.flatMap(a=>a.works.filter(x=>x.student_work_id===w.student_work_id).map(x=>({a,order:x.sort_order}))).sort((a,b)=>a.order-b.order);if(matches.length){author.replaceChildren();for(const {a} of matches){const item=document.createElement('span');item.style.cssText='display:inline-block;margin-inline-end:.5em';const f=flag(a,galleryLanguage);if(f)item.append(f);const al=document.createElement('a');al.href='authors.html#author-'+a.author_id;al.textContent=authorName(a,galleryLanguage);item.append(al);author.append(item);}}if(link.hasAttribute("href")){const iconLink=link.cloneNode(false);iconLink.className=cover.className+" cover-link";iconLink.setAttribute("aria-label",w.work_name);iconLink.replaceChildren(...cover.childNodes);card.append(iconLink);}else card.append(cover);card.append(link,author);if(link.lang!==galleryLanguage){const note=document.createElement("small");note.textContent=({"zh-Hant":"原文：","en":"Original: ","ja":"原文："}[galleryLanguage])+link.lang;card.append(note);}metricNode(card,w.student_work_id,"S");if(unavailable){const note=document.createElement("span");note.className="unavailable-label";note.textContent=({"zh-Hant":"已失效",en:"Unavailable",ja:"公開停止中"})[galleryLanguage];card.append(note);}else {fullCard(card,link);for(const a of card.querySelectorAll("a.project-title[href]"))a.addEventListener("click",()=>metricsCall("student-click",{student_work_id:w.student_work_id,session_id:sessionId}).then(refreshMetrics).catch(console.warn));}parent.append(card);
+ const author=document.createElement("p");author.textContent=w.author_name;const matches=authors.flatMap(a=>a.works.filter(x=>x.student_work_id===w.student_work_id).map(x=>({a,order:x.sort_order}))).sort((a,b)=>a.order-b.order);if(matches.length){author.replaceChildren();for(const {a} of matches){const item=document.createElement('span');item.style.cssText='display:inline-block;margin-inline-end:.5em';const f=flag(a,galleryLanguage);if(f)item.append(f);const al=document.createElement('a');al.href='authors.html#author-'+a.author_id;al.textContent=authorName(a,galleryLanguage);item.append(al);author.append(item);}}if(link.hasAttribute("href")){const iconLink=link.cloneNode(false);iconLink.className=cover.className+" cover-link";iconLink.setAttribute("aria-label",w.work_name);iconLink.replaceChildren(...cover.childNodes);card.append(iconLink);}else card.append(cover);card.append(link,author);if(link.lang!==galleryLanguage){const note=document.createElement("small");note.textContent=({"zh-Hant":"原文：","en":"Original: ","ja":"原文："}[galleryLanguage])+link.lang;card.append(note);}metricNode(link,w.student_work_id,"S");if(unavailable){const note=document.createElement("span");note.className="unavailable-label";note.textContent=({"zh-Hant":"已失效",en:"Unavailable",ja:"公開停止中"})[galleryLanguage];card.append(note);}else {fullCard(card,link);for(const a of card.querySelectorAll("a.project-title[href]"))a.addEventListener("click",()=>metricsCall("student-click",{student_work_id:w.student_work_id,session_id:sessionId}).then(refreshMetrics).catch(console.warn));}parent.append(card);
  }
  document.getElementById("independentSection").hidden=!independent.children.length;document.getElementById("studentStatus").textContent="";applySearch();
 }
