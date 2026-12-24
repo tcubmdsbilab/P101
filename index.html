@@ -16,14 +16,17 @@
 .clickable-work:focus-within{outline:2px solid #526638}
 .clickable-work a:not(.stretched-work-link){position:relative;z-index:2}
 #workSort{font:inherit;max-width:100%;padding:.35em .6em;border:1px solid #b6b1a3;border-radius:6px;background:inherit;color:inherit}
-/* V2.0.5.6: reveal work metrics on request, above stretched work links. */
-.gallery-count.work-metrics{position:relative;z-index:2;justify-self:end;align-self:flex-end;width:max-content;max-width:100%;gap:2px;align-items:flex-end;cursor:default;margin:0}
-.metric-toggle{display:inline-grid;place-items:center;width:28px;height:26px;padding:0;border:1px solid transparent;border-radius:5px;background:transparent;color:#716c60;cursor:pointer}
-.metric-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* V2.0.5.7: statistics follow the title within its existing line. */
+.work-title-line{grid-column:2;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.gallery-card .work-title-line>.project-title,.gallery-card .work-title-line>h3{display:inline;margin:0}
+.work-title-line .work-metrics{display:inline-block;position:relative;z-index:2;max-width:100%;vertical-align:middle;margin-inline-start:.15em;cursor:default}
+.metric-toggle{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:5px;background:transparent;color:#716c60;cursor:pointer;vertical-align:middle}
+.metric-toggle svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .metric-toggle:hover,.metric-toggle[aria-expanded="true"]{background:#f0eadc;border-color:#d5c8b4;color:#526638}
 .metric-toggle:focus-visible{outline:2px solid #526638;outline-offset:2px}
-.gallery-count.work-metrics>.metric-values[hidden]{display:none!important}
-.gallery-count.work-metrics>.metric-values{padding:3px 6px;border:1px solid #ded5c2;border-radius:5px;background:#fffdf8;color:#665e50;font-size:.75rem;line-height:1.35;white-space:nowrap;max-width:100%;box-sizing:border-box}
+.work-metrics>.metric-values[hidden]{display:none!important}
+.work-metrics>.metric-values{display:inline-block;vertical-align:middle;padding:3px 6px;border:1px solid #ded5c2;border-radius:5px;background:#fffdf8;color:#665e50;font-size:.75rem;line-height:1.35;max-width:100%;box-sizing:border-box}
+.metric-values>span{display:block;overflow-wrap:anywhere}
 .is-unavailable .metric-toggle,.is-unavailable .metric-values{color:#666}
 </style>
 </head>
@@ -94,11 +97,11 @@
   <footer class="site-footer">
     <p>好玩實驗室｜智慧商情研究室｜Smart Business Intelligence Lab (SBI Lab)</p>
     <p>Department of Business Management, Tzu Chi University</p>
-  <p><span id="footerInstitution">慈濟大學｜經營管理學系｜</span><a id="footerLab" href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web V2.0.5.6 · SDS v4.0<span id="footerQA">（驗收中）</span></p>
+  <p><span id="footerInstitution">慈濟大學｜經營管理學系｜</span><a id="footerLab" href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web V2.0.5.7 · SDS v4.0<span id="footerQA">（驗收中）</span></p>
   <p><a href="admin.html">管理登入</a></p></footer>
 
   <script src="config.js?v=8"></script>
-  <script type="module" src="assets/js/gallery-v2051.js?v=2056"></script>
+  <script type="module" src="assets/js/gallery-v2051.js?v=2057"></script>
 
 <script defer src="analytics/v0.1/analytics.js"
         data-project="P101"></script>
