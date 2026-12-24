@@ -47,7 +47,11 @@ async function metricsCall(action,payload={}){
  const r=await fetch(config.SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/P101-work-metrics",{method:"POST",headers:{apikey:config.SUPABASE_ANON_KEY,Authorization:"Bearer "+config.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({action,...payload})});
  const d=await r.json();if(!r.ok||d.error)throw Error("Metrics unavailable");return d;
 }
-function setMetricLines(n,views,adv){const a=document.createElement("div"),b=document.createElement("div");a.textContent=ui[galleryLanguage][5]+views;b.textContent="ADV: "+adv;n.replaceChildren(a,b);}
+function setMetricLines(n,views,adv){
+ const a=document.createElement("div"),b=document.createElement("div");
+ a.textContent=ui[galleryLanguage][5]+views;b.textContent="ADV: "+adv;
+ n.querySelector(".metric-values").replaceChildren(a,b);
+}
 let metricsRequest=0;
 let sortMode="code";
 try{if(localStorage.getItem("P101_sort")==="adv")sortMode="adv";}catch{}
@@ -67,7 +71,20 @@ function fullCard(card,title){
 function sortLabels(){const l=({"zh-Hant":["排序","系列編號","ADV"],en:["Sort","Series code","ADV"],ja:["並び順","シリーズ番号","ADV"]})[galleryLanguage];document.getElementById("workSortLabel").textContent=l[0];const s=document.getElementById("workSort");s.options[0].textContent=l[1];s.options[1].textContent=l[2];}
 function installSort(){const label=document.createElement("label");label.id="workSortLabel";label.htmlFor="workSort";const s=document.createElement("select");s.id="workSort";for(const v of ["code","adv"]){const o=document.createElement("option");o.value=v;s.append(o);}s.value=sortMode;s.addEventListener("change",()=>{sortMode=s.value;try{localStorage.setItem("P101_sort",sortMode);}catch{}sortCards();});document.getElementById("galleryView").after(label,s);sortLabels();}
 
-function metricNode(card,id,kind){const n=document.createElement("div");n.className="gallery-count work-metrics";n.dataset.metricId=id;n.dataset.metricKind=kind;setMetricLines(n,"—","—");card.append(n);}
+let metricPanelSequence=0;
+function metricNode(card,id,kind){
+ const n=document.createElement("div");n.className="gallery-count work-metrics";n.dataset.metricId=id;n.dataset.metricKind=kind;
+ const panel=document.createElement("div");panel.className="metric-values";panel.id="metric-values-"+(++metricPanelSequence);panel.hidden=true;
+ const button=document.createElement("button");button.type="button";button.className="metric-toggle";
+ const labels=({"zh-Hant":["顯示作品統計","隱藏作品統計"],en:["Show work statistics","Hide work statistics"],ja:["作品の統計を表示","作品の統計を非表示"]})[galleryLanguage];
+ function setExpanded(expanded){panel.hidden=!expanded;button.setAttribute("aria-expanded",String(expanded));button.setAttribute("aria-label",labels[expanded?1:0]);button.title=labels[expanded?1:0];}
+ button.setAttribute("aria-controls",panel.id);setExpanded(false);
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+ svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");
+ path.setAttribute("d","M4 20h16M7 16v-5M12 16V7M17 16V4");svg.append(path);button.append(svg);
+ button.addEventListener("click",event=>{event.stopPropagation();setExpanded(panel.hidden);});
+ n.append(button,panel);setMetricLines(n,"—","—");card.append(n);
+}
 async function refreshMetrics(){
  const req=++metricsRequest;const d=await metricsCall("list");if(req!==metricsRequest)return;
  const maps={P:new Map(d.projects.map(x=>[x.project_code,x])),S:new Map(d.students.map(x=>[x.student_work_id,x]))};
